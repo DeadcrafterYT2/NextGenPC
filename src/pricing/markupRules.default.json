@@ -1,0 +1,44 @@
+{
+  "minPercent": 10,
+  "maxPercent": 40,
+  "basePercent": 10,
+  "weights": {
+    "componentCount": { "threshold": 4, "stepSize": 2, "pointsPerStep": 1 },
+    "supplierDiversity": { "pointsPerExtraSupplier": 2 },
+    "availabilityRisk": {
+      "in_stock": 0,
+      "low_stock": 1,
+      "available_soon": 2,
+      "unknown": 3,
+      "backorder": 4,
+      "out_of_stock": 5
+    },
+    "complexityTier": {
+      "simple": 0,
+      "standard": 3,
+      "gaming": 6,
+      "creator": 9,
+      "workstation": 12,
+      "high_end": 15,
+      "special_order": 20
+    },
+    "assemblyEffort": {
+      "standard": 0,
+      "custom": 3,
+      "watercooling": 6
+    },
+    "urgency": {
+      "normal": 0,
+      "express": 6
+    },
+    "priceVolatilityRisk": {
+      "low": 0,
+      "medium": 3,
+      "high": 6
+    },
+    "supportWarrantyEffort": {
+      "standard": 0,
+      "extended": 3
+    }
+  }
+}

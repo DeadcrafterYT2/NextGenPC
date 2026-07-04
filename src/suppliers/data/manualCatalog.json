@@ -1,0 +1,26 @@
+[
+  {
+    "id": "manual-cpu-7800x3d",
+    "name": "AMD Ryzen 7 7800X3D",
+    "category": "cpu",
+    "specs": { "socket": "AM5", "tdpWatts": 120, "cores": 8 },
+    "price": 379,
+    "currency": "CHF",
+    "availability": "unknown",
+    "leadTimeText": "auf Anfrage - manuell zu bestaetigen",
+    "leadTimeDays": null,
+    "note": "Manuell gepflegte Bezugsquelle, telefonisch beim Grossisten zu bestaetigen."
+  },
+  {
+    "id": "manual-gpu-4070super",
+    "name": "NVIDIA GeForce RTX 4070 Super",
+    "category": "gpu",
+    "specs": { "lengthMm": 305, "tdpWatts": 220, "recommendedPsuWatts": 650 },
+    "price": 649,
+    "currency": "CHF",
+    "availability": "unknown",
+    "leadTimeText": "auf Anfrage",
+    "leadTimeDays": null,
+    "note": "Manuell gepflegte Bezugsquelle - Distributor auf Anfrage kontaktieren."
+  }
+]
