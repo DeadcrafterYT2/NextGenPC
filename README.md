@@ -99,12 +99,42 @@ Endpreis = Einkaufspreis × (1 + Aufschlag%) + Montagekosten + Servicekosten + Z
   Verkaufspreis, Marge, Begründung.
 - **Kunden**: nur Endpreis und enthaltene Leistungen.
 
+## HTTP-API & Frontend (`src/server.js`, `index.html`)
+
+```bash
+npm start   # startet den Server auf http://localhost:3000 (PORT env überschreibbar)
+```
+
+Der Server dient `index.html` direkt aus und stellt die JSON-API bereit, die
+der Konfigurator im Browser konsumiert:
+
+- `GET /api/parts?category=cpu|mainboard|gpu|ram|psu|case|cooler|ssd` –
+  Katalog pro Kategorie, inkl. eines bereits aufschlagsbereinigten
+  Anzeigepreises (nie der rohe Einkaufspreis).
+- `GET /api/parts/:id/availability` – rollenbasierte Verfügbarkeitsansicht
+  (siehe oben); Rolle wird über den Header `x-role: customer|employee|admin`
+  gesteuert (Default: `customer`).
+- `POST /api/compatibility` – prüft eine einzelne Produktkarte gegen die
+  aktuell gewählte Konfiguration (`{ category, candidateId, build }`).
+- `POST /api/quote` – berechnet Aufschlag + Endpreis für eine vollständige
+  Auswahl (`{ build, assemblyCost, serviceCost, ... }`); blockiert mit
+  `409 incompatible_build`, wenn die Kombination hart inkompatibel ist.
+
+Der Konfigurator in `index.html` lädt alle Auswahllisten dynamisch aus
+`/api/parts`, zeigt pro Komponente live einen Kompatibilitäts-Badge
+(✅ passt / ❌ passt nicht / ⚠️ mit Hinweis / ⏳ noch nicht prüfbar) sowie das
+neutrale Verfügbarkeits-Label, und ruft beim Absenden `/api/quote` auf, um
+ausschließlich den Endpreis und enthaltene Leistungen anzuzeigen – nie
+Einkaufspreis, Lieferant oder interne Kalkulation.
+
 ## Einschränkungen / nächste Schritte
 
 - Es sind (bewusst) keine echten API-Zugangsdaten hinterlegt – Digitec/Brack/
   Amazon-Adapter sind produktionsreif strukturiert, benötigen aber echte
   Partner-/API-Verträge, bevor sie live Daten liefern. Bis dahin greift der
   Fallback automatisch auf den manuell gepflegten Katalog zurück.
-- Die Anbindung an die bestehende `index.html`-Konfigurator-Oberfläche
-  (HTTP-API-Schicht, Auth/Rollen im Frontend) ist noch offen und wäre der
-  logische nächste Schritt.
+- Der Katalog (`src/suppliers/data/manualCatalog.json`) enthält Demo-Daten
+  mit plausiblen, aber nicht verifizierten technischen Spezifikationen.
+- Es gibt noch keine echte Authentifizierung – die Rolle wird aktuell über
+  einen `x-role`-Header übergeben und muss vor einem produktiven Einsatz
+  durch echtes Login/Session-Handling ersetzt werden.

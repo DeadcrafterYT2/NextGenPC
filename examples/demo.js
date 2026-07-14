@@ -30,18 +30,18 @@ const registry = new SupplierRegistry([
 ]);
 
 console.log('--- 1. Multi-supplier lookup with automatic fallback ---');
-const cpuProduct = await registry.getProduct('manual-cpu-7800x3d');
+const cpuProduct = await registry.getProduct('cpu-ryzen7-7800x3d');
 console.log(`Resolved "${cpuProduct.name}" via supplier: ${cpuProduct.resolvedBy}`);
 
 console.log('\n--- 2. Availability: role-based visibility ---');
 const availabilityService = new AvailabilityService();
-const rawAvailability = await registry.getAvailability('manual-cpu-7800x3d');
+const rawAvailability = await registry.getAvailability('cpu-ryzen7-7800x3d');
 console.log('Customer sees:', availabilityService.buildView(rawAvailability, Role.CUSTOMER));
 console.log('Employee sees:', availabilityService.buildView(rawAvailability, Role.EMPLOYEE));
 
 console.log('\n--- 3. Procurement fallback for an unavailable part ---');
 const resolver = new ProcurementResolver(registry);
-const gpuProduct = await registry.getProduct('manual-gpu-4070super');
+const gpuProduct = await registry.getProduct('gpu-rx7800');
 const resolution = await resolver.resolve(gpuProduct);
 console.log('Resolution strategy used:', resolution.resolution);
 

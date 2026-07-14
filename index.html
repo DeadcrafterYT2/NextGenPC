@@ -14,6 +14,13 @@
     .configurator { background-color: #1a1a1a; padding: 2rem; border-radius: 8px; margin-top: 2rem; }
     #warning { color: #ff6b6b; margin-top: 1rem; }
     #confirmation { color: #90ee90; margin-top: 1rem; }
+    .field { margin-bottom: 0.75rem; }
+    .badge { display: inline-block; font-size: 0.85rem; margin-top: 0.15rem; }
+    .badge-compatible { color: #90ee90; }
+    .badge-incompatible { color: #ff6b6b; }
+    .badge-compatible_with_warning { color: #ffd166; }
+    .badge-unknown_pending { color: #9aa0a6; }
+    .availability-label { display: block; font-size: 0.8rem; color: #bbbbbb; margin-top: 0.1rem; }
   </style>
 </head>
 <body>
@@ -58,43 +65,77 @@
       <section id="configurator" class="configurator">
         <h3>Build Your PC</h3>
         <form id="pcForm" class="grid">
-          <label for="cpu">CPU</label>
-          <select id="cpu" name="cpu">
-            <option value="Intel i5" data-price="180">Intel i5 - $180</option>
-            <option value="Intel i7" data-price="250">Intel i7 - $250</option>
-            <option value="AMD Ryzen 5" data-price="160">AMD Ryzen 5 - $160</option>
-            <option value="AMD Ryzen 7" data-price="240">AMD Ryzen 7 - $240</option>
-          </select>
+          <div class="field">
+            <label for="cpu">CPU</label>
+            <select id="cpu"></select>
+            <small id="cpu-badge" class="badge"></small>
+            <small id="cpu-availability" class="availability-label"></small>
+          </div>
 
-          <label for="gpu">GPU</label>
-          <select id="gpu" name="gpu">
-            <option value="NVIDIA RTX 3060" data-price="300">NVIDIA RTX 3060 - $300</option>
-            <option value="NVIDIA RTX 4070" data-price="550">NVIDIA RTX 4070 - $550</option>
-            <option value="AMD RX 6600" data-price="280">AMD RX 6600 - $280</option>
-            <option value="AMD RX 7800" data-price="500">AMD RX 7800 - $500</option>
-          </select>
+          <div class="field">
+            <label for="mainboard">Mainboard</label>
+            <select id="mainboard"></select>
+            <small id="mainboard-badge" class="badge"></small>
+            <small id="mainboard-availability" class="availability-label"></small>
+          </div>
 
-          <label for="ram">RAM</label>
-          <select id="ram" name="ram">
-            <option value="16GB DDR4" data-price="60">16GB DDR4 - $60</option>
-            <option value="32GB DDR4" data-price="100">32GB DDR4 - $100</option>
-            <option value="32GB DDR5" data-price="130">32GB DDR5 - $130</option>
-            <option value="64GB DDR5" data-price="220">64GB DDR5 - $220</option>
-          </select>
+          <div class="field">
+            <label for="gpu">GPU</label>
+            <select id="gpu"></select>
+            <small id="gpu-badge" class="badge"></small>
+            <small id="gpu-availability" class="availability-label"></small>
+          </div>
 
-          <label for="storage">Storage</label>
-          <select id="storage" name="storage">
-            <option value="512GB SSD" data-price="50">512GB SSD - $50</option>
-            <option value="1TB SSD" data-price="80">1TB SSD - $80</option>
-            <option value="2TB SSD" data-price="140">2TB SSD - $140</option>
-            <option value="1TB SSD + 2TB HDD" data-price="160">1TB SSD + 2TB HDD - $160</option>
-          </select>
+          <div class="field">
+            <label for="ram">RAM</label>
+            <select id="ram"></select>
+            <small id="ram-badge" class="badge"></small>
+            <small id="ram-availability" class="availability-label"></small>
+          </div>
+
+          <div class="field">
+            <label for="psu">Netzteil</label>
+            <select id="psu"></select>
+            <small id="psu-badge" class="badge"></small>
+            <small id="psu-availability" class="availability-label"></small>
+          </div>
+
+          <div class="field">
+            <label for="case">Gehäuse</label>
+            <select id="case"></select>
+            <small id="case-badge" class="badge"></small>
+            <small id="case-availability" class="availability-label"></small>
+          </div>
+
+          <div class="field">
+            <label for="cooler">CPU-Kühler</label>
+            <select id="cooler"></select>
+            <small id="cooler-badge" class="badge"></small>
+            <small id="cooler-availability" class="availability-label"></small>
+          </div>
+
+          <div class="field">
+            <label for="ssd">Storage</label>
+            <select id="ssd"></select>
+            <small id="ssd-badge" class="badge"></small>
+            <small id="ssd-availability" class="availability-label"></small>
+          </div>
+
+          <div class="field">
+            <label for="useCase">Einsatzzweck</label>
+            <select id="useCase">
+              <option value="standard">Standard / Office</option>
+              <option value="gaming" selected>Gaming</option>
+              <option value="creator">Creator</option>
+              <option value="workstation">Workstation</option>
+            </select>
+          </div>
 
           <h4>Your Info</h4>
           <input type="text" id="userName" placeholder="Your Name" required>
           <input type="email" id="userEmail" placeholder="Your Email" required>
 
-          <button type="submit" onclick="event.preventDefault(); showSummary()">Submit Configuration</button>
+          <button type="submit" id="submitBtn">Submit Configuration</button>
         </form>
         <div id="summary"></div>
         <div id="warning"></div>
@@ -128,46 +169,132 @@
   </footer>
 
   <script>
-    function showSummary() {
-      const cpu = document.getElementById("cpu");
-      const gpu = document.getElementById("gpu");
-      const ram = document.getElementById("ram");
-      const storage = document.getElementById("storage");
-      const name = document.getElementById("userName").value;
-      const email = document.getElementById("userEmail").value;
+    const CATEGORIES = ['cpu', 'mainboard', 'gpu', 'ram', 'psu', 'case', 'cooler', 'ssd'];
 
-      const cpuVal = cpu.value;
-      const gpuVal = gpu.value;
-      const ramVal = ram.value;
-      const storageVal = storage.value;
+    const BADGE_ICON = {
+      compatible: '✅ Passt zur aktuellen Konfiguration',
+      incompatible: '❌ Passt nicht zur aktuellen Konfiguration',
+      compatible_with_warning: '⚠️ Passt, aber mit Hinweis',
+      unknown_pending: '⏳ Noch nicht prüfbar - weitere Komponenten wählen',
+    };
 
-      const cpuPrice = parseInt(cpu.options[cpu.selectedIndex].dataset.price);
-      const gpuPrice = parseInt(gpu.options[gpu.selectedIndex].dataset.price);
-      const ramPrice = parseInt(ram.options[ram.selectedIndex].dataset.price);
-      const storagePrice = parseInt(storage.options[storage.selectedIndex].dataset.price);
+    async function loadCatalog() {
+      for (const category of CATEGORIES) {
+        const res = await fetch(`/api/parts?category=${category}`);
+        const data = await res.json();
+        const select = document.getElementById(category);
+        select.innerHTML = data.parts
+          .map((p) => `<option value="${p.id}">${p.name} - CHF ${p.price.toFixed(2)}</option>`)
+          .join('');
+      }
+      wireUpChangeHandlers();
+      await refreshAll();
+    }
 
-      const total = cpuPrice + gpuPrice + ramPrice + storagePrice;
+    function wireUpChangeHandlers() {
+      for (const category of CATEGORIES) {
+        document.getElementById(category).addEventListener('change', refreshAll);
+      }
+      document.getElementById('useCase').addEventListener('change', refreshAll);
+    }
 
-      let warning = '';
-      if ((cpuVal.includes('Intel') && ramVal.includes('DDR5')) || (cpuVal.includes('AMD') && ramVal.includes('DDR4'))) {
-        warning = '⚠️ Compatibility warning: The selected CPU may not fully support the selected RAM type.';
+    function currentBuildIds() {
+      const ids = { intendedUseCase: document.getElementById('useCase').value };
+      for (const category of CATEGORIES) {
+        if (category === 'ssd') continue;
+        ids[category] = document.getElementById(category).value || undefined;
+      }
+      const ssdValue = document.getElementById('ssd').value;
+      ids.ssd = ssdValue ? [ssdValue] : [];
+      return ids;
+    }
+
+    async function refreshAll() {
+      await Promise.all([refreshCompatibility(), refreshAvailability()]);
+    }
+
+    async function refreshCompatibility() {
+      const ids = currentBuildIds();
+      await Promise.all(
+        CATEGORIES.map(async (category) => {
+          const candidateId = category === 'ssd' ? ids.ssd[0] : ids[category];
+          const badge = document.getElementById(`${category}-badge`);
+          if (!candidateId) {
+            badge.textContent = '';
+            badge.className = 'badge';
+            return;
+          }
+          const buildWithoutSelf = { ...ids };
+          if (category === 'ssd') buildWithoutSelf.ssd = [];
+          else delete buildWithoutSelf[category];
+
+          const res = await fetch('/api/compatibility', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category, candidateId, build: buildWithoutSelf }),
+          });
+          const result = await res.json();
+          badge.textContent = BADGE_ICON[result.status] ?? '';
+          badge.className = `badge badge-${result.status}`;
+          badge.title = (result.reasons ?? []).join(' ');
+        }),
+      );
+    }
+
+    async function refreshAvailability() {
+      const ids = currentBuildIds();
+      await Promise.all(
+        CATEGORIES.map(async (category) => {
+          const candidateId = category === 'ssd' ? ids.ssd[0] : ids[category];
+          const label = document.getElementById(`${category}-availability`);
+          if (!candidateId) {
+            label.textContent = '';
+            return;
+          }
+          const res = await fetch(`/api/parts/${encodeURIComponent(candidateId)}/availability`);
+          const result = await res.json();
+          label.textContent = result.status;
+        }),
+      );
+    }
+
+    async function submitConfiguration(event) {
+      event.preventDefault();
+      const name = document.getElementById('userName').value;
+      const email = document.getElementById('userEmail').value;
+      const build = currentBuildIds();
+
+      const res = await fetch('/api/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ build, assemblyCost: 60, serviceCost: 20 }),
+      });
+      const data = await res.json();
+
+      const warningEl = document.getElementById('warning');
+      const summaryEl = document.getElementById('summary');
+      const confirmationEl = document.getElementById('confirmation');
+
+      if (!res.ok) {
+        warningEl.style.color = '#ff6b6b';
+        warningEl.textContent = data.compatibilityNote ?? 'Diese Konfiguration ist aktuell nicht möglich.';
+        summaryEl.innerHTML = '';
+        confirmationEl.textContent = '';
+        return;
       }
 
-      document.getElementById("summary").innerHTML = `
-        <h4>Your Configuration:</h4>
-        <ul>
-          <li><strong>CPU:</strong> ${cpuVal} ($${cpuPrice})</li>
-          <li><strong>GPU:</strong> ${gpuVal} ($${gpuPrice})</li>
-          <li><strong>RAM:</strong> ${ramVal} ($${ramPrice})</li>
-          <li><strong>Storage:</strong> ${storageVal} ($${storagePrice})</li>
-        </ul>
-        <h5>Total Estimated Price: $${total}</h5>
-        <p><strong>Name:</strong> ${name}<br><strong>Email:</strong> ${email}</p>
+      warningEl.style.color = data.compatibility === 'compatible_with_warning' ? '#ffd166' : '#ff6b6b';
+      warningEl.textContent = data.compatibilityNote ?? '';
+      summaryEl.innerHTML = `
+        <h4>Ihre Konfiguration:</h4>
+        <h5>Gesamtpreis: CHF ${data.pricing.finalPrice.toFixed(2)}</h5>
+        <p>Enthalten: ${data.pricing.includedServices.join(', ')}</p>
       `;
-
-      document.getElementById("warning").innerText = warning;
-      document.getElementById("confirmation").innerText = `Thank you, ${name}! Your configuration has been received. We'll contact you at ${email}.`;
+      confirmationEl.textContent = `Danke, ${name}! Wir melden uns bei ${email}.`;
     }
+
+    document.getElementById('pcForm').addEventListener('submit', submitConfiguration);
+    loadCatalog();
   </script>
 </body>
 </html>
